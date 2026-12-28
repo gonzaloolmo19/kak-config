@@ -1,4 +1,4 @@
-# Catppuccint Mocha theme for Kakoune
+# Catppuccin Mocha theme for Kakoune
 #
 # Taken and adapted from
 # <https://github.com/catppuccin/kakoune/blob/7f187d9da2867a7fda568b2135d29b9c00cfbb94/colors/catppuccin_mocha.kak>
@@ -46,29 +46,38 @@ set-face global list   "%opt{peach}"
 
 # Builtins
 set-face global Default            "%opt{text},%opt{base}"
-set-face global PrimarySelection   "%opt{text},%opt{surface2}"
-set-face global SecondarySelection "%opt{text},%opt{surface2}"
-set-face global PrimaryCursor      "%opt{crust},%opt{rosewater}"
-set-face global SecondaryCursor    "%opt{text},%opt{overlay0}"
-set-face global PrimaryCursorEol   "%opt{surface2},%opt{lavender}"
-set-face global SecondaryCursorEol "%opt{surface2},%opt{overlay1}"
-set-face global LineNumbers        "%opt{overlay1},%opt{base}"
-set-face global LineNumberCursor   "%opt{rosewater},%opt{surface2}+b"
-set-face global LineNumbersWrapped "%opt{rosewater},%opt{surface2}"
+set-face global PrimarySelection   ",%opt{surface1}+g"
+set-face global SecondarySelection ",%opt{surface0}+g"
+set-face global PrimaryCursor      "%opt{crust},%opt{rosewater}+F"
+set-face global SecondaryCursor    "%opt{crust},%opt{lavender}+F"
+set-face global PrimaryCursorEol   PrimaryCursor
+set-face global SecondaryCursorEol SecondaryCursor
+set-face global LineNumbers        "%opt{overlay0},%opt{base}"
+set-face global LineNumberCursor   "%opt{lavender},%opt{base}+b"
+set-face global LineNumbersWrapped LineNumbers
 set-face global MenuForeground     "%opt{text},%opt{surface1}+b"
 set-face global MenuBackground     "%opt{text},%opt{surface0}"
 set-face global MenuInfo           "%opt{crust},%opt{teal}"
 set-face global Information        "%opt{crust},%opt{teal}"
 set-face global Error              "%opt{crust},%opt{red}"
-set-face global DiagnosticError    Error
+set-face global DiagnosticError    "%opt{red}"
 set-face global DiagnosticWarning  "%opt{yellow}"
+set-face global DiagnosticInfo     "%opt{sapphire}"
+set-face global DiagnosticHint     "%opt{teal}"
+set-face global LineFlagError      DiagnosticError
+set-face global LineFlagWarning    DiagnosticWarning
+set-face global LineFlagInfo       DiagnosticInfo
+set-face global LineFlagHint       DiagnosticHint
+set-face global InlayHint          "%opt{overlay1}+i"
+set-face global InlayCodeLens      InlayHint
 set-face global StatusLine         "%opt{text},%opt{mantle}"
 set-face global StatusLineMode     "%opt{crust},%opt{yellow}"
 set-face global StatusLineInfo     "%opt{crust},%opt{teal}"
 set-face global StatusLineValue    "%opt{crust},%opt{yellow}"
 set-face global StatusCursor       "%opt{crust},%opt{rosewater}"
 set-face global Prompt             "%opt{teal},%opt{base}+b"
-set-face global MatchingChar       "%opt{maroon},%opt{base}"
+set-face global MatchingChar       "%opt{flamingo},%opt{surface1}+bu"
+set-face global TrailingWhitespace ",rgba:f38ba836"
 set-face global Whitespace         "%opt{overlay1},%opt{base}+f"
 set-face global WrapMarker         Whitespace
 set-face global BufferPadding      "%opt{base},%opt{base}"
@@ -77,16 +86,16 @@ set-face global BufferPadding      "%opt{base},%opt{base}"
 set-face global value         "%opt{peach}"
 set-face global type          "%opt{yellow}"
 set-face global variable      "%opt{text}"
-set-face global module        "%opt{maroon}"
+set-face global module        "%opt{lavender}"
 set-face global function      "%opt{blue}"
 set-face global string        "%opt{green}"
 set-face global keyword       "%opt{mauve}"
 set-face global operator      "%opt{sky}"
 set-face global attribute     "%opt{yellow}"
-set-face global comment       "%opt{overlay1}+i"
+set-face global comment       "%opt{overlay2}+i"
 set-face global documentation comment
 set-face global meta          "%opt{yellow}"
-set-face global builtin       "%opt{red}"
+set-face global builtin       "%opt{sapphire}+i"
 
 # Tree-sitter (<https://github.com/hadronized/kak-tree-sitter>)
 # Copied from catppuccin_macchiato.kak
@@ -94,29 +103,29 @@ set-face global builtin       "%opt{red}"
 set-face global ts_attribute                    attribute
 set-face global ts_comment                      comment
 set-face global ts_conceal                      "%opt{mauve}+i"
-set-face global ts_constant                     "%opt{peach}"
-set-face global ts_constant_builtin_boolean     "%opt{sky}"
-set-face global ts_constant_character           "%opt{yellow}"
-set-face global ts_constant_macro               "%opt{mauve}"
-set-face global ts_constructor                  "%opt{sky}"
+set-face global ts_constant                     value
+set-face global ts_constant_builtin_boolean     "%opt{peach}+i"
+set-face global ts_constant_character           string
+set-face global ts_constant_character_escape    "%opt{pink}"
+set-face global ts_constant_macro               "%opt{teal}"
+set-face global ts_constructor                  type
 set-face global ts_diff_plus                    "%opt{green}"
 set-face global ts_diff_minus                   "%opt{red}"
 set-face global ts_diff_delta                   "%opt{blue}"
 set-face global ts_diff_delta_moved             "%opt{mauve}"
 set-face global ts_error                        "%opt{red}+b"
-set-face global ts_function                     "%opt{blue}"
-set-face global ts_function_builtin             "%opt{blue}+i"
-set-face global ts_function_macro               "%opt{mauve}"
+set-face global ts_function                     function
+set-face global ts_function_builtin             builtin
+set-face global ts_function_macro               "%opt{teal}"
 set-face global ts_hint                         "%opt{blue}+b"
 set-face global ts_info                         "%opt{teal}+b"
-set-face global ts_keyword                      "%opt{mauve}"
-set-face global ts_keyword_conditional          "%opt{mauve}+i"
-set-face global ts_keyword_control_conditional  "%opt{mauve}+i"
-set-face global ts_keyword_control_directive    "%opt{mauve}+i"
-set-face global ts_keyword_control_import       "%opt{mauve}+i"
-set-face global ts_keyword_directive            "%opt{mauve}+i"
-set-face global ts_keyword_storage              "%opt{mauve}"
-set-face global ts_keyword_storage_modifier     "%opt{mauve}"
+set-face global ts_keyword                      keyword
+set-face global ts_keyword_control_return       "%opt{pink}+i"
+set-face global ts_keyword_control_import       "%opt{pink}"
+set-face global ts_keyword_directive            "%opt{pink}"
+set-face global ts_keyword_function             "%opt{mauve}+b"
+set-face global ts_keyword_operator             operator
+set-face global ts_keyword_storage_modifier     "%opt{mauve}+i"
 set-face global ts_keyword_storage_modifier_mut "%opt{mauve}"
 set-face global ts_keyword_storage_modifier_ref "%opt{teal}"
 set-face global ts_label                        "%opt{sky}+i"
@@ -141,10 +150,11 @@ set-face global ts_markup_link_text             "%opt{blue}"
 set-face global ts_markup_quote                 "%opt{overlay1}"
 set-face global ts_markup_raw                   "%opt{green}"
 set-face global ts_markup_strikethrough         "%opt{overlay1}+s"
-set-face global ts_namespace                    "%opt{blue}+i"
-set-face global ts_operator                     "%opt{sky}"
-set-face global ts_property                     "%opt{sky}"
-set-face global ts_punctuation                  "%opt{overlay1}"
+set-face global ts_namespace                    module
+set-face global ts_operator                     operator
+set-face global ts_property                     "%opt{teal}"
+set-face global ts_punctuation                  "%opt{overlay2}"
+set-face global ts_punctuation_bracket          "%opt{subtext1}"
 set-face global ts_punctuation_special          "%opt{sky}"
 set-face global ts_special                      "%opt{blue}"
 set-face global ts_spell                        "%opt{mauve}"
@@ -161,6 +171,7 @@ set-face global ts_tag_error                    "%opt{red}"
 set-face global ts_text                         "%opt{text}"
 set-face global ts_text_title                   "%opt{mauve}"
 set-face global ts_type                         type
+set-face global ts_type_builtin                 "%opt{yellow}+i"
 set-face global ts_type_enum_variant            "%opt{teal}"
 set-face global ts_variable                     variable
 set-face global ts_variable_builtin             builtin

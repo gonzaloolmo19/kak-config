@@ -1,54 +1,40 @@
+evaluate-commands %sh{
+    if command -v rg >/dev/null; then
+        echo "set-option global grepcmd 'rg --vimgrep --smart-case --color=never'"
+    fi
+    if command -v kak-tree-sitter >/dev/null; then
+        kak-tree-sitter -dks --with-highlighting --init "$kak_session"
+    fi
+}
 
-
-# [[ Options ]]
-
-eval %sh{ kak-tree-sitter -dks --init $kak_session }
-colorscheme catppuccin_mocha
-
-# Pongo el flag -j8 para que paralelice la compilacion de las cosas
-set-option global makecmd 'make -j8'
-
-# Uso ripgrep en lugar de grep para mayor velocidad en grandes repositorios
-set-option global grepcmd 'rg -Hn --column --smart-case --sort path'
+set-option global makecmd 'make -j"$(nproc)"'
 
 # Relative line numbers
 add-highlighter global/ number-lines -relative -hlcursor
 
 set-option global tabstop 4
 
-# highligth trailing white-spaces
-add-highlighter global/ regex \h+$ 0:Error
+add-highlighter global/trailing-spaces regex \h+$ 0:TrailingWhitespace
+add-highlighter global/wrap wrap -word -indent
 
-# softwrap
-add-highlighter global/ wrap -word -indent
+# El resaltado de ventana se aplica después del de Tree-sitter (buffer).
+hook global WinSetOption filetype=(python|c|cpp|go) %{
+    add-highlighter window/matching show-matching -previous
+    hook -once -always window WinSetOption filetype=.* %{ remove-highlighter window/matching }
+}
 
 # Hacer que el cursor siempre tenga 8 columnas y filas hacia arriba
 # y hacia abajo
 set-option global scrolloff 8,8
 
-# Cursor cambia de color cuando en distintos modos
-# Shades of blue/cyan for normal mode
-set-face global PrimarySelection white,blue+F
-set-face global SecondarySelection black,blue+F
-set-face global PrimaryCursor black,bright-cyan+F
-set-face global SecondaryCursor black,bright-blue+F
-set-face global PrimaryCursorEol black,bright-cyan
-set-face global SecondaryCursorEol black,bright-blue
-
-# Shades of green/yellow for insert mode.
+# En inserción solo cambia el cursor; la selección conserva los colores del código.
 hook global ModeChange (push|pop):.*:insert %{
-    set-face window PrimarySelection white,green+F
-    set-face window SecondarySelection black,green+F
-    set-face window PrimaryCursor black,bright-yellow+F
-    set-face window SecondaryCursor black,bright-green+F
-    set-face window PrimaryCursorEol black,bright-yellow
-    set-face window SecondaryCursorEol black,bright-green
+    set-face window PrimaryCursor "%opt{crust},%opt{green}+F"
+    set-face window SecondaryCursor "%opt{crust},%opt{teal}+F"
+    set-face window PrimaryCursorEol PrimaryCursor
+    set-face window SecondaryCursorEol SecondaryCursor
 }
-
-# Undo colour changes when we leave insert mode.
 hook global ModeChange (push|pop):insert:.* %{
-    unset-face window PrimarySelection
-    unset-face window SecondarySelection
     unset-face window PrimaryCursor
     unset-face window SecondaryCursor
     unset-face window PrimaryCursorEol

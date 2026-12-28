@@ -1,10 +1,11 @@
-hook global BufCreate .*(tal) %{
+hook global BufCreate .*\.tal %{
     set buffer filetype tal
 }
 
 hook global WinSetOption filetype=tal %{
     require-module tal
-    add-highlighter window/ ref tal
+    add-highlighter window/tal ref tal
+    hook -once -always window WinSetOption filetype=.* %{ remove-highlighter window/tal }
 }
 
 provide-module tal %[

@@ -1,64 +1,72 @@
 declare-option str-list harpoon_files
 
-define-command harpoon-add -docstring "harpoon-add: Add the current file to the list of harpoons" %{
-  evaluate-commands %sh{
-    eval set -- "$kak_quoted_opt_harpoon_files"
-    index=0
-    while [ $# -gt 0 ]; do
-      index=$(($index + 1))
-      if [ "$1" = "$kak_bufname" ]; then
-        echo "fail %{$kak_quoted_bufname is already harpooned at index $index}"
-        return
-      fi
-      shift
-    done
-    index=$(($index + 1))
-    printf "%s\\n" "
-      set-option -add global harpoon_files $kak_quoted_bufname
-      echo '$index: $kak_bufname'
-    "
-  }
+define-command harpoon-add -docstring 'Add the current file to the list of harpoons' %{
+    evaluate-commands %sh{
+        case $kak_buffile in
+            /*) ;;
+            *) echo "fail 'Harpoon requires a file'"; exit ;;
+        esac
+        eval set -- "$kak_quoted_opt_harpoon_files"
+        index=1
+        for file do
+            if [ "$file" = "$kak_buffile" ]; then
+                echo "fail 'Already harpooned at index $index'"
+                exit
+            fi
+            index=$((index + 1))
+        done
+        echo "echo '$index:' %val{buffile}"
+    }
+    set-option -add global harpoon_files %val{buffile}
 }
 
-define-command harpoon-nav -params 1 -docstring "harpoon-nav <index>: navigate to the harpoon at <index>" %{
-  evaluate-commands %sh{
-    index=$1
-    eval set -- "$kak_quoted_opt_harpoon_files"
-    eval "bufname=\${$index}"
-    if [ -n "$bufname" ]; then
-      echo "edit '$bufname'"
-      echo "echo '$index: $bufname'"
-    else
-      echo "fail 'No harpoon at index $index'"
-    fi
-  }
+define-command harpoon-nav -params 1 -docstring 'harpoon-nav <index>: open a bookmarked file' %{
+    evaluate-commands %sh{
+        index=$1
+        eval set -- "$kak_quoted_opt_harpoon_files"
+        pos=1
+        for file do
+            if [ "$pos" = "$index" ]; then
+                printf "edit -- '%s'\n" "$(printf %s "$file" | sed "s/'/''/g")"
+                exit
+            fi
+            pos=$((pos + 1))
+        done
+        echo "fail 'No harpoon at that index'"
+    }
 }
 
-define-command harpoon-show-list -docstring "harpoon-show-list: show all harpoons in the *harpoons* buffer" %{
-  evaluate-commands -save-regs dquote %{
-    try %{
-      set-register dquote %opt{harpoon_files}
-      edit -scratch *harpoon*
-      execute-keys -draft '%"_d<a-P>a<ret><esc>I<c-r>#: <esc>gjxd'
+define-command harpoon-show-list -docstring 'Edit the list of harpoons; save with :w' %{
+    evaluate-commands -save-regs h %{
+        evaluate-commands %sh{
+            [ -n "$kak_opt_harpoon_files" ] || echo "fail 'No harpoons are set'"
+        }
+        set-register h %sh{
+            eval set -- "$kak_quoted_opt_harpoon_files"
+            index=1
+            for file do
+                printf '%s: %s\n' "$index" "$file"
+                index=$((index + 1))
+            done
+        }
+        edit -scratch *harpoon*
+        execute-keys '%"hRgg'
     }
-    try %{ execute-keys ggghwl } catch %{
-      delete-buffer *harpoon*
-      fail "No harpoons are set"
-    }
-  }
 }
 
 define-command -hidden harpoon-update-from-list %{
-  evaluate-commands -save-regs dquote %{
-    try %{
-      execute-keys -draft -save-regs '' '%<a-s><a-k>^\d*:<ret><a-;>;wl<a-l>y'
-      set-option global harpoon_files %reg{dquote}
-      harpoon-show-list
-    } catch %{
-      set-option global harpoon_files
+    evaluate-commands -save-regs h %{
+        try %{
+            execute-keys -draft -save-regs '' '%s^\d+: \K\N+<ret>"hy'
+            set-option global harpoon_files %reg{h}
+            harpoon-show-list
+        } catch %{
+            execute-keys -draft '%<a-k>\A\s*\z<ret>'
+            set-option global harpoon_files
+            delete-buffer! *harpoon*
+        }
+        echo 'Updated harpoons'
     }
-    echo "Updated harpoons"
-  }
 }
 
 define-command harpoon-add-bindings -docstring "Add convenient keybindings for navigating harpoons" %{
@@ -78,8 +86,8 @@ define-command harpoon-add-bindings -docstring "Add convenient keybindings for n
 
 hook global BufCreate \*harpoon\* %{
   map buffer normal <ret> ':harpoon-nav %val{cursor_line}<ret>'
-  map buffer normal <esc> ':delete-buffer *harpoon*<ret>'
+  map buffer normal <esc> ':delete-buffer! *harpoon*<ret>'
   alias buffer write harpoon-update-from-list
   alias buffer w harpoon-update-from-list
-  add-highlighter buffer/harpoon-indices regex ^\d: 0:function
+  add-highlighter buffer/harpoon-indices regex ^\d+: 0:function
 }

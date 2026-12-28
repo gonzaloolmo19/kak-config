@@ -1,19 +1,21 @@
 # Zellij integration with kakoune
 
-define-command -hidden zellij-split -params 1 -docstring 'split (down / right)' %{
-  nop %sh{
-    zellij action new-pane -cd $1 -- kak -c $kak_session
-  }
+define-command -hidden zellij-action -params 1.. %{
+    evaluate-commands %sh{
+        zellij action "$@" >/dev/null || echo "fail 'Zellij: see *debug*'"
+    }
+}
+
+define-command -hidden zellij-split -params 1 %{
+    zellij-action new-pane -cd %arg{1} -- kak -c %val{session}
 }
 
 define-command -hidden zellij-move-focus -params 1 %{
-  nop %sh{
-    zellij action move-focus $1
-  }
+    zellij-action move-focus %arg{1}
 }
 
-
 declare-user-mode window-zellij
+map global user w ':enter-user-mode window-zellij<ret>' -docstring 'window management (zellij)'
 map global window-zellij Q ':q!<ret>'                           -docstring 'close window (force)'
 map global window-zellij q ':q<ret>'                            -docstring 'close window'
 map global window-zellij h ':zellij-move-focus left<ret>'       -docstring 'move left'
